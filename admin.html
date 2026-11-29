@@ -428,29 +428,36 @@
     db = getFirestore(app);
   }
 
-  function mountWholesellerBackupButtons() {
-    if (document.getElementById("wholesellerBackupGroup")) return;
+  function findManageProductsHeading() {
+    return Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span")).find((el) => {
+      const txt = (el.textContent || "").trim();
+      return el.children.length === 0 && /^manage central products$/i.test(txt);
+    });
+  }
 
-    const heading = Array.from(document.querySelectorAll("h1, h2, h3, div")).find(
-      (el) => (el.textContent || "").trim() === "Manage Central Products"
-    );
-    const headerRow = heading ? heading.parentElement : document.body;
+  function isElementVisible(el) {
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    const style = window.getComputedStyle(el);
+    return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+  }
 
+  function buildBackupGroup() {
     const group = document.createElement("div");
     group.id = "wholesellerBackupGroup";
-    group.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;";
+    group.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;";
 
     const exportBtn = document.createElement("button");
     exportBtn.type = "button";
     exportBtn.textContent = "Export JSON";
     exportBtn.style.cssText =
-      "background:#0284c7;color:#ffffff;border:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;";
+      "background:#0284c7;color:#ffffff;border:none;padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;";
 
     const importBtn = document.createElement("button");
     importBtn.type = "button";
     importBtn.textContent = "Import JSON";
     importBtn.style.cssText =
-      "background:#f59e0b;color:#0f172a;border:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;";
+      "background:#f59e0b;color:#0f172a;border:none;padding:7px 13px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;";
 
     const fileInput = document.createElement("input");
     fileInput.type = "file";
@@ -526,13 +533,45 @@
     group.appendChild(exportBtn);
     group.appendChild(importBtn);
     group.appendChild(fileInput);
-    headerRow.appendChild(group);
+    return group;
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountWholesellerBackupButtons, { once: true });
-  } else {
-    mountWholesellerBackupButtons();
+  function syncBackupPosition() {
+    const heading = findManageProductsHeading();
+    let group = document.getElementById("wholesellerBackupGroup");
+
+    // Sirf tab dikhayein jab "Manage Central Products" section visible ho
+    if (!heading || !isElementVisible(heading)) {
+      if (group) group.style.display = "none";
+      return;
+    }
+
+    const row = heading.parentElement;
+    if (!row) return;
+
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.justifyContent = "space-between";
+    row.style.flexWrap = "wrap";
+    row.style.gap = "10px";
+
+    if (!group) {
+      group = buildBackupGroup();
+      row.appendChild(group);
+    } else if (group.parentElement !== row) {
+      row.appendChild(group);
+    }
+    group.style.display = "inline-flex";
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncBackupPosition();
+    document.addEventListener("click", () => setTimeout(syncBackupPosition, 60));
+  });
+
+  if (document.readyState !== "loading") {
+    syncBackupPosition();
+    document.addEventListener("click", () => setTimeout(syncBackupPosition, 60));
   }
 </script>
 </body>
