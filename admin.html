@@ -428,6 +428,67 @@
     db = getFirestore(app);
   }
 
+  async function loadSheetJsLibrary() {
+    if (window.XLSX) return window.XLSX;
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("XLSX parser library load nahi ho saki."));
+      document.head.appendChild(script);
+    });
+    return window.XLSX;
+  }
+
+  async function parseProductsBackupFile(file) {
+    const fileName = (file.name || "").toLowerCase();
+    const isSpreadsheet =
+      fileName.endsWith(".xlsx") || fileName.endsWith(".xls") || fileName.endsWith(".csv");
+
+    if (!isSpreadsheet) {
+      const parsed = JSON.parse(await file.text());
+      return Array.isArray(parsed)
+        ? parsed
+        : (Array.isArray(parsed.products) ? parsed.products : []);
+    }
+
+    const XLSX = await loadSheetJsLibrary();
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: "array" });
+    const firstSheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[firstSheetName];
+    const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+    return rows
+      .filter((row) => row && typeof row === "object" && Object.values(row).some((v) => String(v).trim() !== ""))
+      .map((row) => {
+        const normalized = { ...row };
+
+        if (!normalized.title && (row.Title || row.Name || row.Product || row.productTitle)) {
+          normalized.title = String(row.Title || row.Name || row.Product || row.productTitle).trim();
+        }
+        if (!normalized.category && (row.Category || row.cat)) {
+          normalized.category = String(row.Category || row.cat).trim();
+        }
+        if (normalized.price === undefined && (row.Price !== undefined || row.Rate !== undefined)) {
+          const rawPrice = Number(String(row.Price ?? row.Rate).replace(/[^0-9.]/g, ""));
+          if (!Number.isNaN(rawPrice)) normalized.price = rawPrice;
+        }
+        if (normalized.primePrice === undefined && (row["Prime Price"] !== undefined || row.PrimeRate !== undefined)) {
+          const rawPrime = Number(String(row["Prime Price"] ?? row.PrimeRate).replace(/[^0-9.]/g, ""));
+          if (!Number.isNaN(rawPrime)) normalized.primePrice = rawPrime;
+        }
+        if (!normalized.image && (row.Image || row.ImageURL || row.imageUrl)) {
+          normalized.image = String(row.Image || row.ImageURL || row.imageUrl).trim();
+        }
+        if (!normalized.status) {
+          normalized.status = row.Status ? String(row.Status).trim() : "Active";
+        }
+
+        return normalized;
+      });
+  }
+
   function findManageProductsHeading() {
     return Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span")).find((el) => {
       const txt = (el.textContent || "").trim();
@@ -455,13 +516,13 @@
 
     const importBtn = document.createElement("button");
     importBtn.type = "button";
-    importBtn.textContent = "Import JSON";
+    importBtn.textContent = "Import Data";
     importBtn.style.cssText =
       "background:#f59e0b;color:#0f172a;border:none;padding:7px 13px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;";
 
     const fileInput = document.createElement("input");
     fileInput.type = "file";
-    fileInput.accept = ".json,application/json";
+    fileInput.accept = ".json,.xlsx,.xls,.csv,application/json";
     fileInput.style.display = "none";
 
     exportBtn.addEventListener("click", async () => {
@@ -502,10 +563,9 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        const parsed = JSON.parse(await file.text());
-        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.products) ? parsed.products : []);
+        const list = await parseProductsBackupFile(file);
         if (!list.length) {
-          alert("JSON file mein valid products nahi mile.");
+          alert("File mein valid products nahi mile.");
           return;
         }
         if (!confirm(`${list.length} products ko "products" collection mein import karna hai?`)) return;
