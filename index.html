@@ -114,28 +114,55 @@
         </div>
     </div>
 
-    <!-- 2. Top Navigation Bar -->
-    <header class="bg-slate-950 border-b border-amber-500/30 sticky top-0 z-40 backdrop-blur-md bg-opacity-95 shadow-lg shadow-amber-500/5">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-            <!-- Brand Logo Header -->
+   <!-- Brand Logo Header (Shopping Bag & Wave SVG Style) -->
         <a href="index.html" class="pt-brand" aria-label="Prime Traders Electronic Gadget Store">
           <span class="pt-logo-box" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 0 64 64" width="46" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="ptGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                <linearGradient id="bagBlueGrad" x1="8" y1="12" x2="50" y2="58" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#38BDF8"/>
-                  <stop offset="55%" stop-color="#2563EB"/>
-                  <stop offset="100%" stop-color="#F59E0B"/>
+                  <stop offset="55%" stop-color="#1D4ED8"/>
+                  <stop offset="100%" stop-color="#0F172A"/>
+                </linearGradient>
+                <linearGradient id="bagDarkGrad" x1="28" y1="14" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1E293B"/>
+                  <stop offset="100%" stop-color="#050811"/>
                 </linearGradient>
               </defs>
-              <rect x="2" y="2" width="44" height="44" rx="11" fill="#0F172A" stroke="url(#ptGrad)" stroke-width="2"/>
-              <path d="M15 33V15H25.5C29.6 15 32.5 17.4 32.5 21.2C32.5 25 29.6 27.4 25.5 27.4H20V33H15Z" fill="#FFFFFF"/>
-              <path d="M20 19.2V23.2H25C26.9 23.2 28 22.4 28 21.2C28 20 26.9 19.2 25 19.2H20Z" fill="#0F172A"/>
-              <circle cx="35.5" cy="15" r="2.2" fill="#38BDF8"/>
-              <path d="M35.5 17.2V24.5L31.5 28.5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M14 37.5H34" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- Speed / motion fins on left like reference logo -->
+              <path d="M3 24L13 22.5L13 26.5L3 24Z" fill="#0EA5E9"/>
+              <path d="M2 30L13 28.5L13 32.5L2 30Z" fill="#2563EB"/>
+              <path d="M3 36L13 34.5L13 38.5L3 36Z" fill="#0284C7"/>
+              <path d="M5 42L14 40.5L14 44.5L5 42Z" fill="#38BDF8"/>
+
+              <!-- Bag handles -->
+              <path d="M22 17C22 10.5 26.5 7 32 7C37.5 7 42 10.5 42 17" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M25 17C25 12 28.2 9.5 32 9.5C35.8 9.5 39 12 39 17" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+
+              <!-- Shopping bag main body -->
+              <path d="M14 17H50L54.5 55.5C54.7 57.3 53.3 59 51.5 59H12.5C10.7 59 9.3 57.3 9.5 55.5L14 17Z" fill="url(#bagBlueGrad)"/>
+              <!-- Right dark panel split -->
+              <path d="M33 17H50L54.5 55.5C54.7 57.3 53.3 59 51.5 59H27.5L33 17Z" fill="url(#bagDarkGrad)" opacity="0.92"/>
+
+              <!-- Handle eyelets -->
+              <circle cx="22" cy="21" r="2.2" fill="#FFFFFF"/>
+              <circle cx="42" cy="21" r="2.2" fill="#FFFFFF"/>
+
+              <!-- Bold PT monogram -->
+              <path d="M16.5 39V25.5H25C28.2 25.5 30.3 27.3 30.3 30.1C30.3 32.9 28.2 34.7 25 34.7H20.5V39H16.5ZM20.5 28.6V31.6H24.6C26 31.6 26.8 31 26.8 30.1C26.8 29.2 26 28.6 24.6 28.6H20.5Z" fill="#FFFFFF"/>
+              <path d="M32 25.5H46.5V28.9H41.3V39H37.2V28.9H32V25.5Z" fill="#38BDF8"/>
+
+              <!-- Swooshing wave across logo -->
+              <path d="M14 41.5C25 40.5 39 36 58 27.5C47 36.5 33 43.5 14 45.5L14 41.5Z" fill="#FFFFFF"/>
+
+              <!-- Mini shopping cart icon at bottom -->
+              <path d="M23 47.5H25.8L27.6 53.5H36.8L38.8 48.8H26.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="28.8" cy="56" r="1.4" fill="#38BDF8"/>
+              <circle cx="35.8" cy="56" r="1.4" fill="#38BDF8"/>
             </svg>
           </span>
+
           <span class="pt-brand-text">
             <span class="pt-title">PRIME TRADERS</span>
             <span class="pt-subtitle">ELECTRONIC GADGET STORE</span>
